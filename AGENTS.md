@@ -1,0 +1,6 @@
+# HR Copilot repository instructions
+
+`HR_Copilot_GDD.md` is the single source of truth for product scope, architecture, security, acceptance criteria, and phase boundaries.
+
+Treat this specification as source of truth. Inspect repository before edits. If empty, initialize phase 1; otherwise preserve compatible existing code. First produce a short implementation plan and assumptions. Implement only the requested phase, then run relevant tests/build/lint and report actual results, changed files, commands and remaining issues. Do not claim tests ran if they did not. Do not silently change stack or scope. Use small maintainable modules and typed contracts; avoid overengineering. Never hardcode production secrets or real personal data. Keep business logic in backend services, not UI or prompts. Enforce permissions before accessing data or invoking AI. Do not introduce automated hiring/rejection/termination decisions. Update README and phase checklist after each phase. Stop at phase boundary unless explicitly asked to continue. If an external dependency or key is unavailable, implement documented mock/fallback and clearly distinguish unverified live behavior. Prefer reproducible commands and meaningful tests over placeholder UI. Do not fabricate working features.
+

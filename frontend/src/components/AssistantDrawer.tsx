@@ -1,0 +1,14 @@
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { Bot, Send, X } from "lucide-react";
+import { useState } from "react";
+import { api } from "../api/client";
+import { useLocale } from "../i18n/LocaleContext";
+import type { AIChatResponse, AIStatus } from "../types/api";
+
+export function AssistantDrawer(){
+  const {locale}=useLocale(); const [open,setOpen]=useState(false); const [text,setText]=useState(""); const [conversationId,setConversationId]=useState<string>(); const [messages,setMessages]=useState<{role:"user"|"assistant";content:string}[]>([]);
+  const status=useQuery({queryKey:["ai-status"],queryFn:()=>api<AIStatus>("/ai/status")});
+  const send=useMutation({mutationFn:(message:string)=>api<AIChatResponse>("/ai/chat",{method:"POST",body:JSON.stringify({conversation_id:conversationId,message,locale})}),onSuccess:(result)=>{setConversationId(result.conversation_id);setMessages(items=>[...items,{role:"assistant",content:result.content}]);}});
+  const submit=()=>{const message=text.trim();if(!message)return;setMessages(items=>[...items,{role:"user",content:message}]);setText("");send.mutate(message);};
+  return <><button onClick={()=>setOpen(true)} aria-label="Open AI assistant" className="fixed bottom-5 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-slate-900 text-white shadow-xl"><Bot/></button>{open&&<aside className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l bg-white shadow-2xl"><header className="flex items-center gap-3 border-b p-4"><Bot/><div><h2 className="font-semibold">HR Assistant</h2><span className={`rounded-full px-2 py-0.5 text-xs font-semibold uppercase ${status.data?.mode==="live"?"bg-emerald-100 text-emerald-800":"bg-amber-100 text-amber-800"}`}>{status.data?.mode||"mock"}</span></div><button onClick={()=>setOpen(false)} className="ml-auto rounded-lg p-2 hover:bg-slate-100" aria-label="Close assistant"><X/></button></header><div className="flex-1 space-y-3 overflow-y-auto p-4">{messages.length===0&&<p className="rounded-lg bg-slate-50 p-4 text-sm text-slate-600">Răspunsurile sunt informative. AI nu aprobă, nu respinge și nu execută acțiuni de angajare.</p>}{messages.map((message,index)=><div key={index} className={`whitespace-pre-wrap rounded-xl p-3 text-sm ${message.role==="user"?"ml-8 bg-slate-900 text-white":"mr-8 bg-slate-100 text-slate-800"}`}>{message.content}</div>)}{send.isError&&<p className="text-sm text-red-700">{send.error.message}</p>}</div><form onSubmit={e=>{e.preventDefault();submit();}} className="flex gap-2 border-t p-4"><textarea aria-label="Assistant message" value={text} onChange={e=>setText(e.target.value)} rows={2} maxLength={4000} className="min-w-0 flex-1 resize-none rounded-lg border p-3"/><button disabled={send.isPending} className="rounded-lg bg-slate-900 px-4 text-white" aria-label="Send"><Send size={18}/></button></form></aside>}</>;
+}

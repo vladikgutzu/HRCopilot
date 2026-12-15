@@ -1,0 +1,3 @@
+import type { ReactNode } from "react";
+import { useLocale } from "../i18n/LocaleContext";
+export function QueryState({ loading, error, retry, children }: { loading: boolean; error: boolean; retry: () => void; children: ReactNode }) { const { t } = useLocale(); if (loading) return <div role="status" className="rounded-xl border bg-white p-8 text-slate-600">{t.loading}</div>; if (error) return <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-8 text-red-800"><p>{t.loadError}</p><button onClick={retry} className="mt-4 rounded-lg bg-red-700 px-4 py-2 text-sm font-medium text-white">{t.retry}</button></div>; return <>{children}</>; }
